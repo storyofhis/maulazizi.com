@@ -16,9 +16,22 @@ export function Mermaid({ chart }: { chart: string }) {
         startOnLoad: false,
         theme: isDark ? "dark" : "neutral",
         themeVariables: { fontFamily: "inherit" },
+        er: { diagramPadding: 40 },
       });
       const { svg } = await mermaid.render(`mermaid-${id}`, chart);
-      if (!cancelled && ref.current) ref.current.innerHTML = svg;
+      if (!cancelled && ref.current) {
+        ref.current.innerHTML = svg;
+        const svgEl = ref.current.querySelector("svg");
+        if (svgEl) {
+          const viewBox = svgEl.getAttribute("viewBox");
+          const naturalWidth = viewBox ? Number(viewBox.split(/\s+/)[2]) : null;
+          svgEl.removeAttribute("width");
+          svgEl.removeAttribute("height");
+          svgEl.style.width = naturalWidth ? `${naturalWidth}px` : "auto";
+          svgEl.style.maxWidth = "100%";
+          svgEl.style.height = "auto";
+        }
+      }
     };
 
     render();
@@ -32,5 +45,5 @@ export function Mermaid({ chart }: { chart: string }) {
     };
   }, [chart, id]);
 
-  return <div ref={ref} className="my-6 flex justify-center overflow-x-auto" />;
+  return <div ref={ref} className="mt-10 mb-6 flex justify-center" />;
 }
