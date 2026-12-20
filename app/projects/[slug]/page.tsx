@@ -12,6 +12,8 @@ import { Mermaid } from "@/components/blog/mermaid";
 import { LikeButton } from "@/components/blog/like-button";
 import { CommentSection } from "@/components/blog/comment-section";
 import { ThinkingNote } from "@/components/projects/thinking-note";
+import { TableOfContents } from "@/components/blog/table-of-contents";
+import { slugify, headingText } from "@/lib/toc";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { GitHubIcon } from "@/components/icons/social-icons";
 
@@ -35,7 +37,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
   return (
     <article className="min-h-screen pt-16 pb-24 px-6">
-      <div className="max-w-[720px] mx-auto">
+      <div className="max-w-[960px] mx-auto">
+      <div className="max-w-[720px]">
 
         {/* Back nav */}
         <Link
@@ -113,13 +116,16 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             ))}
           </div>
         </header>
+      </div>
 
         {/* Body */}
+        <div className="flex gap-12">
         <div className="
+          flex-1 min-w-0 max-w-[720px]
           prose prose-neutral dark:prose-invert max-w-none
           prose-headings:font-display prose-headings:tracking-tight
-          prose-h2:text-display-sm prose-h2:mt-12 prose-h2:mb-4 prose-h2:text-ink-primary dark:prose-h2:text-ink-inverse
-          prose-h3:text-body-lg prose-h3:font-semibold prose-h3:mt-8 prose-h3:mb-3 prose-h3:text-ink-primary dark:prose-h3:text-ink-inverse
+          prose-h2:text-display-sm prose-h2:mt-12 prose-h2:mb-4 prose-h2:scroll-mt-28 prose-h2:text-ink-primary dark:prose-h2:text-ink-inverse
+          prose-h3:text-body-lg prose-h3:font-semibold prose-h3:mt-8 prose-h3:mb-3 prose-h3:scroll-mt-28 prose-h3:text-ink-primary dark:prose-h3:text-ink-inverse
           prose-p:text-body prose-p:leading-relaxed prose-p:text-ink-secondary dark:prose-p:text-ink-tertiary
           prose-li:text-body prose-li:text-ink-secondary dark:prose-li:text-ink-tertiary
           prose-strong:text-ink-primary dark:prose-strong:text-ink-inverse prose-strong:font-semibold
@@ -154,12 +160,18 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
               ),
               // Custom tag from case-study markdown; not a JSX intrinsic, hence the cast.
               ...({ "thinking-orb": ThinkingNote } as Components),
+              h2: ({ children }) => <h2 id={slugify(headingText(children))}>{children}</h2>,
+              h3: ({ children }) => <h3 id={slugify(headingText(children))}>{children}</h3>,
             }}
           >
             {project.content}
           </ReactMarkdown>
         </div>
 
+        <TableOfContents content={project.content} />
+        </div>
+
+      <div className="max-w-[720px]">
         <LikeButton slug={slug} />
         <CommentSection slug={slug} />
 
@@ -208,6 +220,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           </Link>
         </footer>
 
+      </div>
       </div>
     </article>
   );
